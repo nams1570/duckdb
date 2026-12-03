@@ -1035,7 +1035,7 @@ BindingReplacementGraph RecursiveDependentJoinPlanner::PlanOperator(unique_ptr<L
 	}
 	operator_replacements.Merge(PlanLateralUnnest(binder, op_ptr));
 	ColumnBindingRewrite::ValidateOutput(old_output, op_ptr->GetColumnBindings(), operator_replacements);
-	return operator_replacements;
+	return operator_replacements.ScopedToBoundary(op_ptr->GetColumnBindings());
 }
 
 BindingReplacementGraph RecursiveDependentJoinPlanner::PlanAnyJoinCondition(unique_ptr<LogicalOperator> &op_ptr) {
@@ -1056,7 +1056,7 @@ BindingReplacementGraph RecursiveDependentJoinPlanner::PlanAnyJoinCondition(uniq
 		auto recursive_replacements = PlanOperator(op_ptr);
 		operator_replacements.Merge(recursive_replacements);
 		ColumnBindingRewrite::ValidateOutput(old_output, op_ptr->GetColumnBindings(), operator_replacements);
-		return operator_replacements;
+		return operator_replacements.ScopedToBoundary(op_ptr->GetColumnBindings());
 	}
 
 	auto &join = op_ptr->Cast<LogicalAnyJoin>();
@@ -1070,7 +1070,7 @@ BindingReplacementGraph RecursiveDependentJoinPlanner::PlanAnyJoinCondition(uniq
 		    });
 	}
 	ColumnBindingRewrite::ValidateOutput(old_output, op_ptr->GetColumnBindings(), operator_replacements);
-	return operator_replacements;
+	return operator_replacements.ScopedToBoundary(op_ptr->GetColumnBindings());
 }
 
 void RecursiveDependentJoinPlanner::Plan(Binder &binder, unique_ptr<LogicalOperator> &op) {
